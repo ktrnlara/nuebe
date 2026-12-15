@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NUEBE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --nuebe-red: #D72600;
+            --nuebe-yellow: #ECD407;
+            --nuebe-green: #379711;
+            --nuebe-blue: #0956BF;
+            --nuebe-dark: #18181B;
+            --table-bg: radial-gradient(circle at 50% 45%, #1E293B 0%, #0F172A 68%, #070B12 100%);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+            background: #F1F5F9;
+            color: #1F2937;
+        }
+
+        .font-uno {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Plato-Inspired Sleek Dark Slate Lounge Table */
+        .uno-table {
+            background: var(--table-bg);
+            box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.78);
+        }
+
+        .uno-table-dark-flip {
+            background: radial-gradient(circle at 50% 45%, #3B0764 0%, #1E1B4B 65%, #070B12 100%);
+        }
+
+        /* Crisp Glossy NUEBE Card Styling */
+        .uno-card {
+            width: 82px;
+            height: 122px;
+            border-radius: 14px;
+            background: #FFFFFF;
+            padding: 4px;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.22);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 640px) {
+            .uno-card {
+                width: 96px;
+                height: 142px;
+            }
+        }
+
+        .uno-card-hand {
+            cursor: pointer;
+            margin-left: -14px;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, margin 0.18s ease;
+        }
+
+        .uno-card-hand:first-child {
+            margin-left: 0;
+        }
+
+        .uno-card-hand:hover {
+            transform: translateY(-22px) scale(1.09);
+            box-shadow: 0 20px 34px rgba(0, 0, 0, 0.6);
+            z-index: 40;
+        }
+
+        .uno-card-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .uno-card-inner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%);
+            pointer-events: none;
+        }
+
+        .uno-oval {
+            position: absolute;
+            width: 118%;
+            height: 68%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 50%;
+            transform: rotate(-28deg);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.16);
+        }
+
+        .uno-oval-dark {
+            background: rgba(15, 23, 42, 0.94);
+        }
+
+        /* Vivid Card Colors */
+        .bg-card-red { background: linear-gradient(135deg, #F87171 0%, #EF4444 45%, #B91C1C 100%); }
+        .bg-card-yellow { background: linear-gradient(135deg, #FDE047 0%, #FACC15 48%, #CA8A04 100%); }
+        .bg-card-green { background: linear-gradient(135deg, #4ADE80 0%, #22C55E 48%, #15803D 100%); }
+        .bg-card-blue { background: linear-gradient(135deg, #60A5FA 0%, #3B82F6 48%, #1D4ED8 100%); }
+        .bg-card-wild {
+            background: conic-gradient(from 45deg, #EF4444 0deg 90deg, #3B82F6 90deg 180deg, #FACC15 180deg 270deg, #22C55E 270deg 360deg);
+        }
+
+        /* Flip Dark Side Colors */
+        .bg-card-pink { background: linear-gradient(135deg, #FB7185 0%, #F43F5E 48%, #9F1239 100%); }
+        .bg-card-teal { background: linear-gradient(135deg, #2DD4BF 0%, #14B8A6 48%, #0F766E 100%); }
+        .bg-card-orange { background: linear-gradient(135deg, #FB923C 0%, #F97316 48%, #9A3412 100%); }
+        .bg-card-purple { background: linear-gradient(135deg, #C084FC 0%, #A855F7 48%, #581C87 100%); }
+
+        .text-card-red { color: #DC2626; }
+        .text-card-yellow { color: #CA8A04; }
+        .text-card-green { color: #16A34A; }
+        .text-card-blue { color: #1D4ED8; }
+        .text-card-wild { color: #111827; }
+        .text-card-pink { color: #FB7185; }
+        .text-card-teal { color: #2DD4BF; }
+        .text-card-orange { color: #FB923C; }
+        .text-card-purple { color: #C084FC; }
+
+        /* Plato Circular Avatar Seat & Radial Timer Ring */
+        .table-seat-box {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .plato-timer-ring {
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            transition: stroke-dashoffset 0.9s linear, stroke 0.3s ease;
+        }
+
+        @keyframes bubblePop {
+            0% { transform: translate(-50%, 6px) scale(0.7); opacity: 0; }
+            15% { transform: translate(-50%, 0px) scale(1.05); opacity: 1; }
+            25% { transform: translate(-50%, 0px) scale(1); opacity: 1; }
+            85% { transform: translate(-50%, 0px) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -8px) scale(0.9); opacity: 0; }
+        }
+
+        .plato-speech-bubble {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 6px;
+            background: #FFFFFF;
+            color: #0F172A;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+            animation: bubblePop 3.2s forwards ease-out;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        .plato-speech-bubble::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #FFFFFF transparent transparent transparent;
+        }
+
+        @keyframes arrowPulse {
+            0%, 100% { transform: translate(-50%, -50%) rotate(var(--arrow-deg, 0deg)) scale(1); }
+            50% { transform: translate(-50%, -50%) rotate(var(--arrow-deg, 0deg)) scale(1.14); }
+        }
+
+        .turn-pointer-arrow {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform-origin: center center;
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: arrowPulse 1.2s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        /* Braille Dots */
+        .braille-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 5px);
+            grid-template-rows: repeat(3, 5px);
+            gap: 2px;
+        }
+        .braille-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.22);
+        }
+        .braille-dot.active {
+            background: #111827;
+            box-shadow: 0 1px 1px rgba(255, 255, 255, 0.85);
+        }
+
+        /* Animations */
+        @keyframes spinOrbit {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .orbit-cw { animation: spinOrbit 14s linear infinite; }
+        .orbit-ccw { animation: spinOrbit 14s linear infinite reverse; }
+
+        @keyframes cardPop {
+            0% { transform: scale(0.55) rotate(-14deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .card-played-anim {
+            animation: cardPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { height: 7px; width: 7px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.08); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb { background: rgba(220, 38, 38, 0.5); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(220, 38, 38, 0.8); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="bg-white border-b-4 border-red-600 shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <button onclick="returnToHub()" class="flex items-center gap-2.5 group focus:outline-none">
+                    <div class="w-11 h-11 rounded-2xl bg-red-600 border-2 border-yellow-400 shadow-md flex items-center justify-center transform -rotate-6 group-hover:rotate-0 transition">
+                        <span class="font-uno font-bold text-yellow-300 text-sm tracking-tighter drop-shadow">NUEBE</span>
+                    </div>
+                    <div class="text-left">
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="font-uno font-bold text-xl sm:text-2xl text-gray-900 leading-none">NUEBE</h1>
+                            <span class="px-2 py-0.5 text-[11px] font-bold bg-yellow-400 text-red-900 rounded-full">9 EDITIONS</span>
+                        </div>
+                        <p class="text-xs text-gray-500 font-medium">2–10 Players • Bots, Public Server, Pass & Play, & Private Rooms</p>
+                    </div>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="soundToggleBtn" onclick="toggleSound()" class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold flex items-center gap-1.5 transition" title="Sound">
+                    <span id="soundIcon">🔊</span>
+                    <span class="hidden sm:inline">Sound On</span>
+                </button>
+                <button onclick="openRulesModal()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold flex items-center gap-1.5 transition">
+                    <span>📖</span>
+                    <span>How to Play</span>
+                </button>
+                <button id="hubBackBtn" onclick="returnToHub()" class="hidden px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow transition">
+                    ← Change Version
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- LOBBY / EDITION SELECTOR HUB -->
+    <main id="hubView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
+
+        <!-- HERO BANNER & PLAYER CONFIGURATOR -->
+        <section class="bg-white rounded-3xl shadow-lg border border-red-100 overflow-hidden">
+            <div class="bg-gradient-to-r from-red-600 via-red-500 to-amber-500 p-5 sm:p-7 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-2 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-bold">
+                        <span>🏆 Play with 2 to 10 Players!</span>
+                    </div>
+                    <h2 class="font-uno text-2xl sm:text-4xl font-bold leading-tight">
+                        NUEBE
+                    </h2>
+                    <p class="text-sm sm:text-base text-red-50">
+                        Play Classic & Accessibility decks or wild Gameplay Twists—including Liar's NUEBE, Flip!, No Mercy, Flex, All Wild, and Attack!
+                    </p>
+                </div>
+
+                <!-- QUICK START CARD -->
+                <div class="bg-white text-gray-900 rounded-2xl p-4 sm:p-5 shadow-xl min-w-[290px] sm:min-w-[340px] space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-red-600">Chosen Version</span>
+                        <span id="selectedEditionBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700">Classic</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div id="selectedEditionIcon" class="w-12 h-12 rounded-2xl bg-red-600 text-white flex items-center justify-center text-2xl shadow">🃏</div>
+                        <div>
+                            <h3 id="selectedEditionName" class="font-uno font-bold text-lg text-gray-900 leading-tight">Original / Classic NUEBE</h3>
+                            <p id="selectedEditionTagline" class="text-xs text-gray-500 line-clamp-2">Match colors or numbers. First to zero cards wins.</p>
+                        </div>
+                    </div>
+                    <button id="startMatchBtn" onclick="startConfiguredGame()" class="w-full py-3 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-uno font-bold text-lg shadow-lg shadow-red-600/30 transform active:scale-98 transition flex items-center justify-center gap-2">
+                        <span>▶ START GAME (HOST)</span>
+                    </button>
+                    <p id="guestWaitBanner" class="hidden text-center text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl py-2 px-3">
+                        ⏳ Waiting for <span id="lobbyHostNameLabel">Player 1</span> (👑 HOST) to start...
+                    </p>
+                </div>
+            </div>
+<!-- ... existing code ... -->
+                    <!-- LEFT: HOST A PUBLIC ROOM CARD -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="font-uno font-bold text-lg text-gray-900">👑 Host a Public Room</span>
+                            <span id="publicHostStatusPill" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600">Not Published</span>
+                        </div>
+                        <p class="text-xs text-gray-500">Pick your NUEBE version (below), max players (2–10), and extra rules above—then open your room to the public server!</p>
+
+                        <div>
+                            <label class="text-[11px] font-bold uppercase text-gray-500 block mb-1">Public Room Name</label>
+                            <input id="publicRoomNameInput" type="text" maxlength="28" value="Chill NUEBE Lobby" placeholder="e.g. No Mercy Madness!" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-red-500 outline-none">
+                        </div>
+
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs space-y-1">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Version:</span>
+                                <strong id="pubSummaryEdition" class="text-red-700">Original / Classic NUEBE</strong>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Max Players:</span>
+                                <strong id="pubSummaryPlayers" class="text-gray-900">4 Players</strong>
+                            </div>
+                            <div>
+                                <span class="text-gray-600">Extra Rules:</span>
+                                <span id="pubSummaryRules" class="font-bold text-amber-900">Stack +2/+4</span>
+                            </div>
+                        </div>
+<!-- ... existing code ... -->
+        <!-- SEARCH & FILTER BAR FOR CURATED 9 EDITIONS -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="font-uno text-2xl font-bold text-gray-900">Pick a NUEBE Version</h3>
+                    <p id="editionLockNotice" class="text-xs text-gray-500">Tap any version below to select it.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <input id="editionSearchInput" type="text" oninput="renderEditionsGrid()" placeholder="Search versions (e.g. Flip, Liar, No Mercy)..." class="rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm w-full sm:w-64 focus:ring-2 focus:ring-red-500 outline-none">
+                    <select id="editionCategoryFilter" onchange="renderEditionsGrid()" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-semibold">
+                        <option value="all">All 9 Versions</option>
+                        <option value="classic">Classic & Standard (3)</option>
+                        <option value="twist">Gameplay Twists (6)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- CURATED EDITIONS GRID -->
+            <div id="editionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ACTIVE GAME TABLE VIEW -->
+    <main id="gameView" class="hidden flex-1 flex flex-col uno-table text-white relative overflow-hidden">
+
+        <!-- TOP TABLE HUD -->
+        <div class="bg-slate-950/75 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
+            <div class="flex items-center gap-2.5">
+                <span id="hudEditionIcon" class="text-2xl">🃏</span>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="hudEditionTitle" class="font-uno font-bold text-base sm:text-lg text-amber-300">Original / Classic NUEBE</span>
+                        <span id="hudHostBadge" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold">👑 HOST: Player 1</span>
+                        <span id="hudRoomBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[11px] font-bold">ROOM: -----</span>
+                    </div>
+                    <p id="hudEditionMechanic" class="text-[11px] text-slate-300">Match color or number. First to 0 cards wins.</p>
+                </div>
+            </div>
+<!-- ... existing code ... -->
+        let publicServerRooms = [
+            { id: 'pub-101', name: 'Fast Classic Lounge', host: 'Maya', editionId: 'classic', maxPlayers: 4, players: ['Maya', 'Leo', 'Zoe'], rules: { stacking: true, sevenZero: false, jumpIn: true, forcePlay: false, drawUntilMatch: false, mercy25: false }, ping: '24ms' },
+            { id: 'pub-102', name: 'No Mercy Chaos!', host: 'Kai', editionId: 'no_mercy', maxPlayers: 6, players: ['Kai', 'Nina', 'Sam', 'Aria'], rules: { stacking: true, sevenZero: true, jumpIn: false, forcePlay: false, drawUntilMatch: false, mercy25: true }, ping: '31ms' },
+            { id: 'pub-103', name: 'Bluff Masters Table', host: 'Alex', editionId: 'liars_uno', maxPlayers: 5, players: ['Alex', 'Max'], rules: { stacking: true, sevenZero: false, jumpIn: false, forcePlay: false, drawUntilMatch: false, mercy25: false }, ping: '19ms' },
+            { id: 'pub-104', name: 'Dark Side Flip Arena', host: 'Zoe', editionId: 'flip', maxPlayers: 4, players: ['Zoe', 'Leo'], rules: { stacking: true, sevenZero: false, jumpIn: true, forcePlay: false, drawUntilMatch: false, mercy25: false }, ping: '28ms' }
+        ];
+
+        function getConfiguredRules() {
+            return {
+                stacking: document.getElementById('ruleStacking').checked,
+                sevenZero: document.getElementById('ruleSevenZero').checked,
+                jumpIn: document.getElementById('ruleJumpIn').checked,
+                forcePlay: document.getElementById('ruleForcePlay').checked,
+                drawUntilMatch: document.getElementById('ruleDrawUntilMatch').checked,
+                mercy25: document.getElementById('ruleMercy25').checked,
+                accessibility: document.getElementById('ruleAccessibility').checked
+            };
+        }
+
+        function formatRulesList(r) {
+            const active = [];
+            if (r.stacking) active.push('Stack +2/+4');
+            if (r.sevenZero) active.push('7-0 Swap');
+            if (r.jumpIn) active.push('Jump-In');
+            if (r.forcePlay) active.push('Force Play');
+            if (r.drawUntilMatch) active.push('Draw Until Match');
+            if (r.mercy25) active.push('25-Card Mercy');
+            return active.length ? active.join(' • ') : 'Standard Rules';
+        }
+
+        window.updatePlayerCount = function(val) {
+            playerCount = parseInt(val, 10);
+            document.getElementById('playerCountDisplay').textContent = `${playerCount} Players`;
+            updatePlayModeUI();
+            syncPublicHostLobbyUI();
+        };
+
+        window.selectEdition = function(id) {
+            if (!isLocalUserHost) {
+                showToast('Only the 👑 HOST can change the NUEBE version!', '👑');
+                return;
+            }
+            selectedEditionId = id;
+            const ed = EDITIONS.find(e => e.id === id) || EDITIONS[0];
+            document.getElementById('selectedEditionIcon').textContent = ed.icon;
+            document.getElementById('selectedEditionName').textContent = ed.name;
+            document.getElementById('selectedEditionTagline').textContent = ed.tagline;
+            document.getElementById('selectedEditionBadge').textContent = ed.badge;
+            renderEditionsGrid();
+            syncPublicHostLobbyUI();
+        };
+<!-- ... existing code ... -->
+        function initApp() {
+            renderEditionsGrid();
+            updateHostControlsUI();
+            updatePlayModeUI();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
